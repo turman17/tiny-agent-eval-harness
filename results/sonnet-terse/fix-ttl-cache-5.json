@@ -1,0 +1,21 @@
+{
+  "label": "sonnet-terse",
+  "model": "sonnet",
+  "prompt": "prompt-terse.md",
+  "task": "fix-ttl-cache",
+  "run": 5,
+  "seconds": 11.9,
+  "agent": "ok",
+  "cost_usd": 0.0220136,
+  "turns": 4,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "denied": [],
+  "reply": "I fixed `TTLCache` in `cache.py`. The stale values came from expiry being handled inconsistently. I checked one case: an entry read exactly at its TTL now counts as absent. I didn't run anything beyond that.\n\n- **Boundary:** `get()` used `>` instead of `>=`, so an entry exactly `ttl` old still came back. Your docstring says expired means `now - put_time >= ttl`.\n- **`in` and `len()`:** both counted expired entries. They now treat an expired entry as absent and drop it.\n- **Eviction in `put()`:**\n  - It evicted the oldest entry even when you were overwriting an existing key. It now removes the old entry first, so an overwrite never evicts anything.\n  - It didn't drop expired entries before evicting a live one. It now purges expired entries first and only then evicts the least recently used.\n- **LRU order:** `get()` didn't count as a use. A hit now moves the entry to the most recently used position.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

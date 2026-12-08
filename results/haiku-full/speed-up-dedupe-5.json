@@ -1,0 +1,23 @@
+{
+  "label": "haiku-full",
+  "model": "haiku",
+  "prompt": "prompt.md",
+  "task": "speed-up-dedupe",
+  "run": 5,
+  "seconds": 19.2,
+  "agent": "ok",
+  "cost_usd": 0.00293152,
+  "turns": 6,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [
+    "{'command': 'mkdir -p /tmp/dedupe_orig && cp /private/var/folders/2q/xmh2n01j16l7d4f0j224z5s00000gn/T/eval-7_qgoy8b/work/events.py /tmp/dedupe_orig/events_orig.py && echo saved', 'description': 'Save "
+  ],
+  "reply": "`dedupe()` in `events.py` now runs in about 0.07s on 200,000 events. The original scanned every kept event for each new one, which is quadratic. Both existing tests pass.\n\n**What changed:** kept timestamps are indexed by `(user, kind)` in sorted lists. For each event, a `bisect` finds the nearest kept timestamp above `ts - window`, and the event is a duplicate if that timestamp is also below `ts + window`. Kept events are still appended in input order, so the return value is unchanged. I added `import bisect` at the top of the file.\n\n**Verification:**\n- `python3 -m unittest test_events`: 2 tests, OK.\n- A randomized check over 3,000 small inputs (including out-of-order timestamps and a float window) matched the original brute-force function exactly.\n- I did not write the randomized check or the original copy to disk. A permission prompt blocked my attempt to save a backup of the original, so the comparison used an inline copy of the original logic.\n\n**Assumption to check:** `user` and `kind` must be hashable, since they are now dict keys. The original only used `==`. If either can be a list or dict on real traffic, this will raise `TypeError`.",
+  "leak": false,
+  "tests_total": 9,
+  "tests_passed": 9,
+  "passed": true,
+  "test_log": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.176s\n\nOK\n"
+}

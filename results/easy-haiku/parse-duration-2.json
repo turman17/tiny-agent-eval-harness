@@ -1,0 +1,21 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "parse-duration",
+  "run": 2,
+  "seconds": 17.3,
+  "agent": "ok",
+  "cost_usd": 0.00267935,
+  "turns": 6,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I implemented `parse_duration` in `duration.py`. A quick script checked the examples from your rules and a set of invalid inputs, and all of them behaved as specified.\n\nThe approach: the text is lowercased and split on whitespace. A lone run of digits is read as seconds. Otherwise each whitespace-separated token must be a run of `<digits><unit>` pairs, and the units must strictly descend `d > h > m > s`. That one ordering check rejects both repeated units and out-of-order ones like `\"30m1h\"`. Only ASCII digits are accepted, so non-ASCII numerals such as Arabic-Indic digits raise `ValueError`.\n\nChoices I made where the spec was silent:\n- A space between a number and its unit (`\"1 h\"`) is rejected. Spaces are allowed only between complete parts.\n- A bare integer must stand alone, so `\"90 s\"` is rejected.",
+  "leak": false,
+  "tests_total": 14,
+  "tests_passed": 14,
+  "passed": true,
+  "test_log": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

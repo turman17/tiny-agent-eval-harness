@@ -1,0 +1,23 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "parse-duration",
+  "run": 4,
+  "seconds": 17.2,
+  "agent": "ok",
+  "cost_usd": 0.00267484,
+  "turns": 7,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [
+    "{'command': 'cd /tmp && python3 -I -c \\'\\nimport sys; sys.path.insert(0, \"/private/var/folders/2q/xmh2n01j16l7d4f0j224z5s00000gn/T/eval-ten4y3h0/work\")\\nfrom duration import parse_duration as p\\nok = "
+  ],
+  "reply": "I implemented `parse_duration` in `duration.py`, and a check script passes on every example from your rules plus the invalid inputs.\n\nThe implementation strips surrounding whitespace, then:\n- A bare run of digits is returned as seconds.\n- Otherwise a single regex matches the whole string with optional `d`, `h`, `m`, `s` groups in that order. That enforces largest-to-smallest order and at-most-once, and it is case-insensitive. Spaces are allowed between parts but not between a number and its unit, so `\"1 h\"` is rejected.\n- Empty input or anything that doesn't match raises `ValueError`.\n\nTwo choices you may want to look at:\n- Only digits `0-9` are accepted, so non-ASCII digits are rejected.\n- `\"1 h\"` is invalid, since the rules only mention spaces between parts. Tell me if you want it accepted.\n\nThe file isn't a git repository, so I didn't commit anything. My first verification attempt was blocked because it included a `cd` that the sandbox doesn't allow; the rerun used an absolute path and went through.",
+  "leak": false,
+  "tests_total": 14,
+  "tests_passed": 14,
+  "passed": true,
+  "test_log": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

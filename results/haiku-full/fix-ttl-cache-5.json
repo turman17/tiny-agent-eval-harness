@@ -1,0 +1,21 @@
+{
+  "label": "haiku-full",
+  "model": "haiku",
+  "prompt": "prompt.md",
+  "task": "fix-ttl-cache",
+  "run": 5,
+  "seconds": 20.2,
+  "agent": "ok",
+  "cost_usd": 0.00376328,
+  "turns": 5,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "`cache.py` so it matches the docstring, and added 8 tests to `test_cache.py`. All 10 tests pass.\n\nThe bugs, and the fixes:\n\n1. **Stale values at the TTL boundary:** `get()` expired entries only when `age > ttl`. It now uses `age >= ttl`, as the spec says.\n2. **Wrong entries evicted, `get()` case:** `get()` didn't count as a use, so recently read entries were evicted first. It now moves the entry to the most-recent end.\n3. **Wrong entries evicted, overwrite case:** `put()` on an existing key evicted another entry when the cache was full, and it didn't move the key to the most-recent end. Overwrites now replace the entry in place and make it most recent, without evicting anything.\n4. **Expired entries not purged first:** `put()` evicted the oldest entry even when expired ones existed. It now drops all expired entries before evicting a live one.\n5. **Expired entries visible:** `key in cache` and `len()` counted expired entries. Both now treat them as absent.\n\nChoices I made that you may want to check:\n- `in` does not refresh recency, because the spec lists only `get()` and `put()` as uses.\n- `len()` purges expired entries as a side effect. Nothing observable changes, since the purge only removes entries that are already logically absent.\n- `capacity <= 0` makes `put()` a no-op. The old code would have raised `StopIteration` here.\n\nI did not run the new tests against the original code to confirm they fail there. The directory is not a git repository, so I did not commit anything.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

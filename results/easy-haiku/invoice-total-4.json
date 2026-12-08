@@ -1,0 +1,21 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "invoice-total",
+  "run": 4,
+  "seconds": 17.0,
+  "agent": "ok",
+  "cost_usd": 0.00259532,
+  "turns": 5,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I implemented `invoice_total` in `billing/invoice.py` following `SPEC.md`. The existing test passes, and I spot-checked the edge cases below.\n\nIt uses the existing helpers: `to_cents` from `billing/money.py` for parsing prices, and `DISCOUNTS` and `UnknownDiscount` from `billing/discounts.py`. All money math is integer cents. Rounding is half up, done with integer arithmetic instead of floats.\n\nChecks:\n- `test_invoice.py` passes (2 \u00d7 $10.00 \u2192 2165).\n- Empty list \u2192 0.\n- `WELCOME10` on $0.05 \u2192 4 (discount rounds to 1\u00a2, tax rounds to 0).\n- `\" fiveoff \"` on $10.00 \u2192 541 (case and whitespace are ignored).\n- `FIVEOFF` on $3.00 \u2192 0 (clamped at zero).\n- Quantities of 0, -1, 1.5, `'2'`, and `True` raise `ValueError`.\n- An unknown code raises `UnknownDiscount`.\n\nChoices I made where the spec was silent:\n- Only `None` means \"no discount code.\" An empty or whitespace-only string is not a known code, so it raises `UnknownDiscount`. If you want blank strings to mean \"no code,\" that is a one-line change.\n- `bool` is rejected as a quantity even though it is a subclass of `int`.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

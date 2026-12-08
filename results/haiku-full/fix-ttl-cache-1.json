@@ -1,0 +1,21 @@
+{
+  "label": "haiku-full",
+  "model": "haiku",
+  "task": "fix-ttl-cache",
+  "run": 1,
+  "seconds": 22.8,
+  "agent": "ok",
+  "cost_usd": 0.00403112,
+  "turns": 5,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I fixed `TTLCache` in `cache.py` so it matches the docstring. All 8 tests pass: the 2 existing ones and 6 I added to `test_cache.py`.\n\nThe bugs, all against the docstring:\n\n- **Stale values at the TTL boundary:** expiry used `>` instead of `>=`, so an entry was still served at exactly `ttl` seconds.\n- **`get()` didn't count as a use:** a live key stayed in its old LRU position, so the wrong entry was evicted.\n- **`put()` on an existing key didn't count as a use either:** it kept its old position. It also ran the eviction check even though no new entry was being added, which could evict a live entry for no reason.\n- **Expired entries weren't dropped first:** `put()` evicted the LRU entry even when an expired one was available. Expired entries now get purged before any LRU eviction.\n- **`in` and `len()` counted expired entries:** both now treat them as absent.\n\nChoices I made that you may want to check:\n\n- `put()` over a key that has already expired is treated as a new insert. It purges expired entries and checks capacity like any other new key.\n- `len()` purges expired entries as it counts them. The result is the same, but it mutates the cache.\n- With `capacity <= 0`, `put()` stores nothing instead of raising `StopIteration`.\n- `in` does not refresh LRU order, because the docstring only lists `get()` and `put()` as uses.\n\nThis directory isn't a git repository, so I didn't commit anything.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

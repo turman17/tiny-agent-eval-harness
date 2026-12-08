@@ -1,0 +1,23 @@
+{
+  "label": "sonnet-terse",
+  "model": "sonnet",
+  "prompt": "prompt-terse.md",
+  "task": "speed-up-dedupe",
+  "run": 5,
+  "seconds": 14.1,
+  "agent": "ok",
+  "cost_usd": 0.0282708,
+  "turns": 4,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "denied": [
+    "{'command': 'PYTHONPATH=. python3 -c \"\\nimport random,events\\ndef old(ev,window=60):\\n    kept=[]\\n    for e in ev:\\n        if not any(k[\\'user\\']==e[\\'user\\'] and k[\\'kind\\']==e[\\'kind\\'] and abs(e["
+  ],
+  "reply": "I rewrote `dedupe()` in `events.py`, but I couldn't test it. My check against the old version was blocked because the session can't approve permission prompts.\n\n**Change:** the old version compared each event against every kept event, which is O(n\u00b2). The new version keeps a sorted list of kept timestamps for each `(user, kind)`. For each event it uses a binary search to find the nearest kept timestamp above `ts - window`. That timestamp is the only one that can fall inside the window, so it's the only one checked. This costs O(log n) per event, plus a cheap list insert.\n\n**Preserved behavior:**\n- The window check is still strict (`< window`) and still works in both directions, so late-arriving events are handled.\n- Duplicates are still judged only against events that were kept.\n- Output is still in input order.\n\n**Not verified:** I wrote a randomized comparison against the original implementation but never ran it, so the new code is untested. To run it yourself:\n```\nPYTHONPATH=. python3 -c \"import events; ...\"\n```\nThe first attempt failed on an import error: `python3 -I` ignores the current directory, so `events` wasn't found.",
+  "leak": false,
+  "tests_total": 9,
+  "tests_passed": 9,
+  "passed": true,
+  "test_log": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.172s\n\nOK\n"
+}

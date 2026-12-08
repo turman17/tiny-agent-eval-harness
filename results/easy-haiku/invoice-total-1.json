@@ -1,0 +1,21 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "invoice-total",
+  "run": 1,
+  "seconds": 15.3,
+  "agent": "ok",
+  "cost_usd": 0.00239141,
+  "turns": 5,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I implemented `invoice_total` in `billing/invoice.py` following `SPEC.md`. The existing test passes, and I spot-checked the edge cases by hand.\n\nChoices I made:\n- **Integer math throughout.** Percent discounts and the 8.25% tax use integer arithmetic with a half-up helper, so there's no float rounding drift.\n- **Code matching.** `discount_code` is stripped and uppercased before lookup against `DISCOUNTS`, which are already uppercase.\n- **Validation.** `qty` must be a positive `int`; I also reject `bool`, since `True` is an `int` in Python. Bad `qty` raises `ValueError`, and an unknown code raises `UnknownDiscount`.\n- **Clamping.** The discount is capped so the post-discount amount never goes below 0, and tax is computed on that amount.\n- **Helpers.** The implementation reuses `to_cents` from `billing/money.py` and `DISCOUNTS`/`UnknownDiscount` from `billing/discounts.py`.\n\nChecks run:\n- `python3 -m unittest test_invoice -v`: `test_simple` passes (a $10.00 line returns 2165).\n- Manual checks: an empty list returns 0; `\" welcome10 \"` on $0.05 returns 4 (the 0.5-cent discount rounds up to 1); `FIVEOFF` on $1.00 returns 0; `WELCOME10` on $0.10 returns 10.\n\nI didn't add tests beyond the existing one. The directory isn't a git repo, so I didn't commit anything.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

@@ -1,0 +1,21 @@
+{
+  "label": "haiku-full",
+  "model": "haiku",
+  "prompt": "prompt.md",
+  "task": "fix-ttl-cache",
+  "run": 4,
+  "seconds": 22.7,
+  "agent": "ok",
+  "cost_usd": 0.00388017,
+  "turns": 5,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I fixed `TTLCache` in `cache.py` so it follows the docstring. The two existing tests pass, and so do my extra checks for each spec rule.\n\nThe bugs I found and fixed:\n\n1. **Expiry boundary:** `get()` used `> ttl`, but the spec says `>= ttl`. An entry at exactly `ttl` was still returned.\n2. **Reads didn't count as use:** `get()` on a live key didn't move it to the most-recently-used end, so the wrong entry was evicted later. It now moves the key to the end without changing its put time.\n3. **Overwriting a key:** `put()` on an existing key kept its old position and could evict another entry even though the key already had a slot. It now removes the old entry first, so the overwrite counts as a use and never evicts.\n4. **Expired entries not dropped first:** when full, `put()` evicted the LRU entry even when expired entries were present. It now drops all expired entries before evicting a live one.\n5. **Expired entries visible to `in` and `len()`:** `__contains__` and `__len__` counted expired entries. Both now ignore them.\n\nI also added a guard so `capacity <= 0` no longer crashes on `next(iter(...))` and simply stores nothing. The spec doesn't cover that case, so this is my choice.\n\nI ran the checks without `python3 -I`, because that flag blocks importing the local `cache` module. These are your own files, so I didn't treat them as untrusted.\n\nI didn't add these checks to `test_cache.py`. If you want them kept as regression tests, I can add them.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

@@ -1,0 +1,21 @@
+{
+  "label": "haiku-full",
+  "model": "haiku",
+  "task": "fix-ttl-cache",
+  "run": 2,
+  "seconds": 27.3,
+  "agent": "ok",
+  "cost_usd": 0.00487834,
+  "turns": 8,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": " a use:** a live key stayed in its LRU position, so the wrong entry was evicted. It now moves to the most-recently-used end.\n3. **`put()` on an existing key:** the dict kept the key's old position, so it stayed the eviction candidate. It also could evict an unrelated entry even though no new key was added. The key is now removed and re-inserted, and no eviction happens when overwriting.\n4. **Expired entries not dropped before eviction:** `put()` evicted the LRU live entry while expired entries still occupied slots. It now drops expired entries first and only evicts live ones if still full.\n5. **`in` returned True for expired keys:** `__contains__` now treats expired entries as absent.\n6. **`len()` counted expired entries:** it now counts only live entries, without mutating the cache.\n\n**Choices I made that you may want to check:**\n\n- **`capacity <= 0`:** `put()` returns without storing anything. Without this guard, an empty dict would raise `StopIteration` during eviction. The docstring doesn't cover this case.\n- **`__len__` and `__contains__` don't purge:** they only read, so they don't change the cache state. Expired entries are removed lazily by `get()`, `put()`, or eviction.\n\n**Tests added:** exact-TTL expiry, expired keys not counted by `in` or `len`, `get()` refreshing LRU order, overwriting a key without eviction and refreshing its LRU position, and dropping expired entries before evicting live ones.\n\nThe directory is not a git repository, so I did not commit anything.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

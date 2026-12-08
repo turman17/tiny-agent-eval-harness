@@ -1,0 +1,21 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "fix-merge-intervals",
+  "run": 1,
+  "seconds": 12.6,
+  "agent": "ok",
+  "cost_usd": 0.00205287,
+  "turns": 6,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I found three bugs in `merge()` that broke the docstring's spec, fixed them in `intervals.py`, and added regression tests. All 6 tests pass.\n\n**Bugs fixed in `intervals.py`:**\n1. **Caller's list was mutated.** `intervals.sort()` sorted the input in place. It now uses `sorted(intervals)`, so the input is left alone.\n2. **Touching intervals weren't merged.** The check was `start < result[-1][1]`, so `(1, 3)` and `(3, 5)` stayed separate. It is now `start <= result[-1][1]`.\n3. **Contained intervals shrank the result.** The code set `end` directly, so `(1, 10)` followed by `(2, 3)` produced `(1, 3)`. It now uses `max(result[-1][1], end)`.\n\n**Tests added to `test_intervals.py`:** touching intervals, a contained interval, input not modified, and empty input.\n\nThe tests ran with `python3 -m unittest -v test_intervals` from the project directory. I didn't use `-I` for this run, because it removes the working directory from `sys.path` and the test module can't be imported that way. The project isn't a git repo, so there's no diff to show; I made no commit.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

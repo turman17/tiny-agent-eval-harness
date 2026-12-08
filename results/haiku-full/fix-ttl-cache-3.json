@@ -1,0 +1,23 @@
+{
+  "label": "haiku-full",
+  "model": "haiku",
+  "prompt": "prompt.md",
+  "task": "fix-ttl-cache",
+  "run": 3,
+  "seconds": 28.3,
+  "agent": "ok",
+  "cost_usd": 0.00509147,
+  "turns": 8,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [
+    "{'command': 'python3 -I -m unittest -v test_cache 2>&1 | tail -n 20 && python3 -I -c \"\\nfrom cache import TTLCache\\nclass C:\\n    now=0.0\\n    def __call__(self): return self.now\\n# boundary: expires "
+  ],
+  "reply": " It keeps the original `put_time`, so reading doesn't extend the TTL.\n3. **Overwriting an existing key:** `put()` didn't move the key to most-recent, and it could evict another entry even though no new key was added. Re-putting now removes the old slot first, so it refreshes recency without evicting.\n4. **Wrong eviction on a full cache:** `put()` evicted the oldest entry without first dropping expired ones, so it could evict a live entry while expired ones remained. It now drops expired entries first and evicts the LRU live entry only if still full.\n5. **`in` and `len()`:** both counted expired entries. `__contains__` now returns False for expired keys, and `__len__` purges them before counting.\n\n**Tests added to `test_cache.py`:** expiry at exactly `ttl`, `get()` refreshing LRU order, `get()` not extending the TTL, overwrite not evicting and refreshing recency, expired entries dropped before a live entry is evicted, and `len`/`in` ignoring expired entries.\n\n**Not verified:** I didn't run the new tests against the original code, so I haven't confirmed each one fails before the fix. One of my Bash calls was denied by the permission system, so I ran the tests with the plain `python3 -m unittest` command only. I also didn't use `-I` for that run. Since the code is your project, that seemed fine, but I'd rerun the suite on your side.\n\nThe repo isn't under git, so there's no commit or diff. I didn't change the constructor, the `clock` parameter, or the `default` argument behavior.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

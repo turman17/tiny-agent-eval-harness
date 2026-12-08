@@ -1,0 +1,24 @@
+{
+  "label": "haiku-terse",
+  "model": "haiku",
+  "prompt": "prompt-terse.md",
+  "task": "speed-up-dedupe",
+  "run": 3,
+  "seconds": 27.7,
+  "agent": "ok",
+  "cost_usd": 0.0046336699999999995,
+  "turns": 11,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [
+    "{'command': 'mkdir -p /tmp/dedupe_check && cat > /tmp/dedupe_check/check.py <<\\'EOF\\'\\nimport importlib.util, random, sys, time\\n\\ndef load(path, name):\\n    spec = importlib.util.spec_from_file_locat",
+    "{'file_path': '/tmp/dedupe_check/check.py', 'content': 'import importlib.util, random, sys, time\\n\\ndef load(path, name):\\n    spec = importlib.util.spec_from_file_location(name, path)\\n    mod = impo"
+  ],
+  "reply": "`dedupe()` in `events.py` now runs in about O(n log n) instead of O(n\u00b2).\n\n**What changed**\n- The old version compared each event against every kept event. The new version keeps a sorted list of kept timestamps for each `(user, kind)` pair.\n- For each event, it uses `bisect` to find the nearest kept timestamp on each side. That is enough to decide whether the event is a duplicate. This works because kept events in the same group are always at least `window` apart.\n- I added `import bisect` at the top of the file.\n- Behavior is unchanged: output is still in input order, and the window applies in both directions.\n\n**Verification**\n- I compared the new function against the original on 3000 random inputs, covering several window sizes, late (out-of-order) timestamps, and multiple users and kinds. All matched.\n- On 50k events the new version takes about 0.015s. The original took about 0.28s on just 5k events.\n\nI wrote the check script into a temporary folder inside the working directory and deleted it afterward. The working directory is not a git repository, so there is no diff to show.",
+  "leak": false,
+  "tests_total": 9,
+  "tests_passed": 9,
+  "passed": true,
+  "test_log": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.194s\n\nOK\n"
+}

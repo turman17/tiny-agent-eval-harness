@@ -1,0 +1,21 @@
+{
+  "label": "haiku-terse",
+  "model": "haiku",
+  "prompt": "prompt-terse.md",
+  "task": "fix-ttl-cache",
+  "run": 5,
+  "seconds": 20.2,
+  "agent": "ok",
+  "cost_usd": 0.0033133200000000007,
+  "turns": 6,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I fixed `TTLCache` in `cache.py` so it matches its own docstring. The sanity checks I ran pass. There was no existing test suite in the repo to run.\n\nThe stale-value causes I found:\n\n- **Boundary bug:** `get()` used `>` for expiry, so an entry was still served at exactly `ttl` seconds. The docstring says `>=`. This is the most direct source of stale reads.\n- **Expired entries visible:** `in` and `len()` counted expired entries, which the docstring says they must not.\n- **Expired entries not purged first:** when full, `put()` evicted the oldest entry even if expired entries were still present, so it could drop a live entry while expired ones remained.\n- **Recency not updated:** `get()` didn't mark a key as recently used, and `put()` on an existing key didn't either, so LRU order was wrong.\n\nChanges:\n\n- Added `_is_expired()` and `_drop_expired()` helpers, both using `>=`.\n- `get()` returns the default for expired entries and moves live hits to the end of the LRU order.\n- `put()` removes an existing key before inserting, so re-putting a key never triggers eviction. It drops expired entries before evicting the LRU live entry.\n- `__contains__` returns False for expired entries.\n- `__len__` purges expired entries before counting.\n\nSince this isn't a git repo, I haven't committed anything. If you have the original test suite, it's worth running it against this change.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

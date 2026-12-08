@@ -1,0 +1,21 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "parse-duration",
+  "run": 5,
+  "seconds": 17.1,
+  "agent": "ok",
+  "cost_usd": 0.0028804300000000002,
+  "turns": 7,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I implemented `parse_duration` in `duration.py`, replacing the `NotImplementedError` stub. My spot checks pass for valid and invalid inputs.\n\nThe approach is one regex that matches the whole string. Each unit must directly follow its number, and units must appear in d, h, m, s order with no repeats. A bare digit string is handled separately as seconds. Empty or whitespace-only input, negatives, decimals, unknown units and a unit without a number all raise `ValueError`.\n\nChoices I made where the spec was silent:\n- Separators between parts are literal spaces only. Tabs and newlines are rejected, since the spec only mentions spaces.\n- Digits are ASCII only, so non-ASCII digits like `\"\u0661h\"` are rejected.\n- Multiple spaces between parts are allowed (`\"1h  30m\"` gives 5400).\n\nI did not run a formal test suite because none exists in the directory; the checks were ad hoc. I also did not create a git commit, since this isn't a git repository.",
+  "leak": false,
+  "tests_total": 14,
+  "tests_passed": 14,
+  "passed": true,
+  "test_log": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

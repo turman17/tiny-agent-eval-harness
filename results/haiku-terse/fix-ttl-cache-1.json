@@ -1,0 +1,21 @@
+{
+  "label": "haiku-terse",
+  "model": "haiku",
+  "prompt": "prompt-terse.md",
+  "task": "fix-ttl-cache",
+  "run": 1,
+  "seconds": 22.1,
+  "agent": "ok",
+  "cost_usd": 0.00374405,
+  "turns": 8,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I fixed `TTLCache` in `cache.py` so it matches its docstring. All 8 tests pass, including 6 new regression tests I added to `test_cache.py`.\n\nThe stale-value bugs were:\n\n- **Expiry boundary:** `get()` treated an entry as expired only when `now - put_time > ttl`. The spec says `>=`, so entries were served for one extra instant.\n- **`in` and `len()` counted expired entries:** `__contains__` and `__len__` never checked expiry, so an expired key could show as present.\n- **`put()` evicted live entries unnecessarily:** it never dropped expired entries before evicting, so a live entry could be evicted while expired ones were still taking up space.\n- **Overwriting a key at capacity:** `put()` evicted the oldest entry even when the key already existed, so an update could push out an unrelated entry.\n- **`get()` didn't count as a use:** a live key read through `get()` stayed at its old LRU position.\n\nThe fix adds `_is_expired()` and `_purge_expired()` helpers and uses them consistently. Expired entries are removed on access and before eviction. `put()` on an existing key replaces it in place and resets its TTL. `get()` moves hits to the most-recently-used end without changing `put_time`.\n\nI didn't run the new tests against the original code to confirm they fail there. The directory isn't a git repo, so there's no diff to show.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

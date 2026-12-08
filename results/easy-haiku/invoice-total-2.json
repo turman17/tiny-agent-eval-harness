@@ -1,0 +1,23 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "invoice-total",
+  "run": 2,
+  "seconds": 15.4,
+  "agent": "ok",
+  "cost_usd": 0.0027703800000000002,
+  "turns": 10,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [
+    "{'command': 'ls -la && cat SPEC.md && ls -la billing && cat billing/invoice.py && for f in billing/*.py; do echo \"=== $f\"; cat \"$f\"; done', 'description': 'Show spec, billing package, and invoice modu"
+  ],
+  "reply": "I implemented `invoice_total` in `billing/invoice.py` following SPEC.md, but I could not run the tests. The shell tool was denied for this session, so I only checked the code by reading it.\n\nThe implementation uses the existing helpers: `to_cents` from `billing/money.py` for unit prices, and `DISCOUNTS` and `UnknownDiscount` from `billing/discounts.py`.\n\nChoices I made:\n- **Quantity check:** `qty` must be an `int` greater than zero. I also reject `bool`, since `True` is technically an int in Python.\n- **Discount code:** I strip whitespace and uppercase the code before lookup. This relies on the keys in `DISCOUNTS` being uppercase, which they are today.\n- **Rounding:** I use integer arithmetic for round-half-up instead of floats. Percent discounts use `(subtotal * value + 50) // 100`. Tax uses `(after * 825 + 5000) // 10000`, which is 8.25% expressed in basis points.\n- **Clamping:** The discounted amount is clamped at zero before tax is applied.\n- **Empty list:** An empty list gives a subtotal of 0 and a total of 0. An invalid discount code still raises.\n\nBy hand, the existing test `test_simple` gives 2000 + 165 = 2165, which matches its expected value. To run the full suite, use `python3 -m unittest test_invoice` from the project directory.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

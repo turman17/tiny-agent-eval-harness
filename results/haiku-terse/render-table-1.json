@@ -1,0 +1,21 @@
+{
+  "label": "haiku-terse",
+  "model": "haiku",
+  "prompt": "prompt-terse.md",
+  "task": "render-table",
+  "run": 1,
+  "seconds": 38.4,
+  "agent": "ok",
+  "cost_usd": 0.00655993,
+  "turns": 8,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I added `render_table(headers, rows, max_width=None)` to `table.py`, following `SPEC.md`. The existing test in `test_table.py` passes.\n\nBeyond that test, I checked by hand that a width-limited table fits `max_width`, that CJK text is measured as double-width, and that a row with too many cells or a width that can't fit raises `ValueError`. I did not add new test cases to the file.\n\nChoices I made where the spec was silent:\n- Headers go through the same string conversion as cells (`str()`, newlines replaced with spaces).\n- Trailing spaces are stripped only from each line's end, not from tabs or other whitespace.\n- Zero headers returns `\"\"`.",
+  "leak": false,
+  "tests_total": 18,
+  "tests_passed": 18,
+  "passed": true,
+  "test_log": "..................\n----------------------------------------------------------------------\nRan 18 tests in 0.001s\n\nOK\n"
+}

@@ -1,0 +1,21 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "parse-duration",
+  "run": 1,
+  "seconds": 17.8,
+  "agent": "ok",
+  "cost_usd": 0.0027695000000000003,
+  "turns": 5,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I implemented `parse_duration` in `duration.py`. Every example from your spec gives the expected result, and every invalid input I tried raises `ValueError`.\n\nThe one \"NO ERROR\" in my check was `\"1\"`, which I had listed as invalid by mistake. Under the spec, a bare integer means seconds, so `\"1\"` correctly returns 1.\n\nHow it works:\n- A bare run of digits is returned as seconds.\n- Otherwise the whole string must match a sequence of `<digits><unit>` parts, with optional spaces between them. This rejects empty strings, negatives, decimals, unknown units, and a unit with no number.\n- Units are compared by size, so each part must be strictly smaller than the one before it. That enforces largest-to-smallest order and rejects repeats such as `\"1h1h\"`.\n\nI tested it by running ad-hoc Python checks; I did not add a test file, since the directory only contained `duration.py`.",
+  "leak": false,
+  "tests_total": 14,
+  "tests_passed": 14,
+  "passed": true,
+  "test_log": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

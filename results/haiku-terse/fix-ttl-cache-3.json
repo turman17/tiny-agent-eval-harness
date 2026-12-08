@@ -1,0 +1,21 @@
+{
+  "label": "haiku-terse",
+  "model": "haiku",
+  "prompt": "prompt-terse.md",
+  "task": "fix-ttl-cache",
+  "run": 3,
+  "seconds": 20.0,
+  "agent": "ok",
+  "cost_usd": 0.0032532200000000002,
+  "turns": 6,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I rewrote `TTLCache` in `cache.py` so it matches its own docstring. A quick script with a fake clock passes; I did not run any existing test suite, since none turned up.\n\nThe stale-value causes I found:\n\n- **Expiry boundary:** `get()` expired entries only when `now - put_time > ttl`. The spec says `>=`, so an entry was still served at exactly `ttl` seconds.\n- **`__contains__` and `__len__`:** both counted expired entries, so `key in cache` could be True for a key `get()` would return as missing.\n- **`put()` on an existing key:** it kept the old position in the dict, so the entry was not treated as most recently used and could be evicted early. It also could evict another entry even though no new key was added.\n- **`put()` when full:** it evicted the oldest entry without first dropping expired ones, so a live entry could be evicted while expired entries were still occupying slots.\n- **`get()` on a live key:** it did not refresh recency, so LRU order ignored reads.\n\nThe changes:\n\n- Expiry uses `now - put_time >= ttl` in one helper, used everywhere.\n- `get()` moves a live hit to the most-recently-used end.\n- `put()` on an existing key refreshes it without eviction. When adding a new key to a full cache, it drops expired entries first and evicts the LRU live entry only if still full.\n- `__contains__` and `__len__` ignore expired entries.\n\nI did not change the public API or the constructor signature. The `clock` default is still `time.monotonic`.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

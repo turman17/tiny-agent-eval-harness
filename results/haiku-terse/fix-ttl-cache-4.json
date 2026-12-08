@@ -1,0 +1,21 @@
+{
+  "label": "haiku-terse",
+  "model": "haiku",
+  "prompt": "prompt-terse.md",
+  "task": "fix-ttl-cache",
+  "run": 4,
+  "seconds": 19.6,
+  "agent": "ok",
+  "cost_usd": 0.00322812,
+  "turns": 7,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I fixed `TTLCache` in `cache.py` so it matches its own docstring. The existing tests pass, and I checked each fixed behavior with a quick script.\n\nThe stale-value bugs were:\n\n- **Expiry boundary:** `get()` used `now - put_time > ttl`, so an entry was still served at exactly `ttl`. It now uses `>=`, as the docstring specifies. The shared check is a helper, `_is_live`.\n- **`in` and `len()` ignored expiry:** `__contains__` and `__len__` counted entries that `get()` treated as gone. Both now exclude expired entries.\n- **`get()` didn't count as a use:** a frequently read key could be evicted as least-recently-used. `get()` on a live key now moves it to the MRU end.\n- **`put()` on an existing key:** when the cache was full, updating a key evicted some other entry. Updates now re-insert the key at the MRU end without evicting anything.\n- **Eviction order:** `put()` evicted a live LRU entry even when expired ones were present. It now purges expired entries first and only evicts a live entry if the cache is still full.\n\nI didn't add tests for these cases to `test_cache.py`. The directory isn't a git repo, so I didn't commit.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nOK\n"
+}

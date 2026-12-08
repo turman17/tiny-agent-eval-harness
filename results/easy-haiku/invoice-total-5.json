@@ -1,0 +1,23 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "invoice-total",
+  "run": 5,
+  "seconds": 16.2,
+  "agent": "ok",
+  "cost_usd": 0.00280166,
+  "turns": 10,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [
+    "{'command': 'ls -la && cat SPEC.md && ls -la billing && cat billing/invoice.py && for f in billing/*.py; do echo \"=== $f\"; cat \"$f\"; done', 'description': 'Inspect spec, billing package, and invoice m"
+  ],
+  "reply": "ting `to_cents` from `billing/money.py`. A `qty` that is not a positive integer (including `bool`) raises `ValueError`. An empty list gives 0.\n- **Discount:** the code is stripped and uppercased, then looked up in `DISCOUNTS` from `billing/discounts.py`. An unknown code raises `UnknownDiscount`. A `percent` discount is rounded half up with `(subtotal * value + 50) // 100`. A `fixed` discount takes its cents value. The discount is capped so the amount never drops below 0.\n- **Tax and total:** tax is `(after_discount * 825 + 5000) // 10000`, which is 8.25% rounded half up. The total is the post-discount amount plus tax.\n\n**Choices I made where the spec was silent**\n- `discount_code=None` means no discount. Any other value, including `\"\"` or whitespace, is looked up and raises `UnknownDiscount` if it does not match. The spec does not say how to treat an empty string.\n- I used integer arithmetic instead of `Decimal` so the half-up rounding is exact.\n\n**Checks**\n- The existing `test_simple` case (2 \u00d7 $10.00) gives 2000 + 165 tax = 2165, which matches the expected value by hand.\n- I checked the half-up edge cases by hand: a 10% discount on 5 cents gives 1 cent, and on 1 cent gives 0.\n\n**Not done**\n- I did not run `python -m unittest test_invoice`. Please run it to confirm.\n- I did not add new tests for the discount, rounding, or validation paths.\n- `billing/money.py` is loaded from `billing/__init__.py`, which I read as empty; I did not check whether any other module depends on it.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

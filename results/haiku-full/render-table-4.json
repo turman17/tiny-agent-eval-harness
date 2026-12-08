@@ -1,0 +1,21 @@
+{
+  "label": "haiku-full",
+  "model": "haiku",
+  "prompt": "prompt.md",
+  "task": "render-table",
+  "run": 4,
+  "seconds": 34.5,
+  "agent": "ok",
+  "cost_usd": 0.00556546,
+  "turns": 5,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "o decimals), and anything else is `str()` with newlines replaced by spaces.\n- **Alignment:** a column is numeric if it has at least one non-`None` cell and all non-`None` cells are `int`/`float` (not bool). Numeric columns are right-aligned, others left-aligned. Headers follow their column's alignment.\n- **Widths:** display width counts `W`/`F` East Asian characters as 2 and everything else as 1. Trailing spaces are stripped from each line.\n- **Rows:** a row longer than the headers raises `ValueError`; shorter rows are padded with `None`.\n- **`max_width`:** while the separator is too long, the widest column (rightmost on ties) shrinks by one. If every column is already at 3 or narrower, it raises `ValueError`.\n- **Truncation:** cells wider than their column are cut to the longest prefix that fits in `width - 1`, followed by `\u2026`.\n\nChecks I ran:\n- `test_basic` passes.\n- A mixed table with `None`, bool, int, float, and a newline-containing string renders as expected.\n- With `max_width=14`, a wide-character column shrinks to width 8 and its content is truncated correctly.\n- Overlong rows and an impossible width both raise `ValueError`.\n\nDecisions you may want to check:\n- Headers go through the same cell formatting as body cells, so a header containing a newline gets it replaced with a space. The spec only says headers are strings.\n- I did not add new unit tests; the only test run is the existing `test_basic`.\n- This directory is not a git repository, so I did not commit anything.",
+  "leak": false,
+  "tests_total": 18,
+  "tests_passed": 18,
+  "passed": true,
+  "test_log": "..................\n----------------------------------------------------------------------\nRan 18 tests in 0.000s\n\nOK\n"
+}

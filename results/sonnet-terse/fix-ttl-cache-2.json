@@ -1,0 +1,21 @@
+{
+  "label": "sonnet-terse",
+  "model": "sonnet",
+  "prompt": "prompt-terse.md",
+  "task": "fix-ttl-cache",
+  "run": 2,
+  "seconds": 12.5,
+  "agent": "ok",
+  "cost_usd": 0.0266247,
+  "turns": 4,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "denied": [],
+  "reply": "I fixed `TTLCache` in `cache.py`, but I haven't run or tested the changes.\n\nThe stale values came from `get`, `__contains__` and `__len__` not agreeing with the docstring on expiry:\n\n- **Expiry boundary:** `get` used `>` where the docs say an entry is expired when `now - put_time >= ttl`. An entry exactly `ttl` seconds old was still returned.\n- **`in` and `len()`:** both counted expired entries. They now treat an expired entry as absent and drop it.\n- **Eviction in `put`:** it evicted the oldest entry even when the key already existed or when expired entries could have been dropped. It now overwrites an existing key without evicting. For a new key, it drops expired entries first and evicts the least recently used live entry only if the cache is still full.\n- **LRU order:** `get` didn't count as a use, and re-`put` didn't refresh a key's position. Both now move the key to the most recent position.\n\nI also made `put` a no-op when `capacity <= 0`. The docstring doesn't cover that case, so that part is my choice.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

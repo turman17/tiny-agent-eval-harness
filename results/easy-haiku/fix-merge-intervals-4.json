@@ -1,0 +1,21 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "fix-merge-intervals",
+  "run": 4,
+  "seconds": 13.0,
+  "agent": "ok",
+  "cost_usd": 0.0021648200000000005,
+  "turns": 6,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I found and fixed three bugs in `merge()`. All 7 tests pass: the 2 existing ones and 5 I added.\n\nThe bugs, each checked against the docstring:\n\n1. **Input was modified.** `intervals.sort()` sorts the caller's list in place. It now uses `sorted(intervals)`, which returns a new list.\n2. **Touching intervals were not merged.** The condition `start < result[-1][1]` missed `(1, 3), (3, 5)`. It is now `<=`.\n3. **Contained intervals shrank the result.** The code set the merged end to `end` unconditionally, so `(1, 10), (2, 3)` produced `(1, 3)`. It now uses `max(result[-1][1], end)`.\n\nIn `test_intervals.py` I added tests for touching intervals, unsorted input, containment, input not being modified, and an empty list.\n\nThe tests run through `python3 -I` with the project directory added to `sys.path` explicitly, because `-I` otherwise hides the module. This isn't a git repository, so I didn't commit anything.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

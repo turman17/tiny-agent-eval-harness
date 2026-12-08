@@ -1,0 +1,21 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "parse-duration",
+  "run": 3,
+  "seconds": 16.5,
+  "agent": "ok",
+  "cost_usd": 0.00252697,
+  "turns": 7,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [],
+  "reply": "I implemented `parse_duration` in `duration.py`. Spot checks pass: all the valid examples from your rules return the expected seconds, and every invalid input I tried raises `ValueError`.\n\nThe approach: a bare digit string returns directly as seconds. Otherwise the whole string must match a pattern of `<digits><unit>` parts, optionally separated by spaces. The parts are then summed, and the unit order is checked so each unit must be strictly smaller than the one before it. That check also rejects repeated units.\n\nChoices I made where the spec was open:\n- **Space between a number and its unit is rejected.** `\"1 h\"` raises `ValueError`, because spaces are only allowed between parts. If you want `\"1 h\"` accepted, that's a small change to the pattern.\n- **Digits are ASCII only.** Non-ASCII digits such as Arabic-Indic numerals are rejected.\n\nI didn't add a test file; the checks were run ad hoc from the command line. I ran them with `python3 -I` and inserted the directory into `sys.path` explicitly, since `-I` drops the current directory from the import path.",
+  "leak": false,
+  "tests_total": 14,
+  "tests_passed": 14,
+  "passed": true,
+  "test_log": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}

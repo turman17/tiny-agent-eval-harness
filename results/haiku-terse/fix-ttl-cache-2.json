@@ -1,0 +1,23 @@
+{
+  "label": "haiku-terse",
+  "model": "haiku",
+  "prompt": "prompt-terse.md",
+  "task": "fix-ttl-cache",
+  "run": 2,
+  "seconds": 21.6,
+  "agent": "ok",
+  "cost_usd": 0.0034917000000000004,
+  "turns": 5,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [
+    "{'command': 'mkdir -p /tmp/ttlcache_check && cat > /tmp/ttlcache_check/check.py <<\\'EOF\\'\\nimport sys\\nsys.path.insert(0, \"/private/var/folders/2q/xmh2n01j16l7d4f0j224z5s00000gn/T/eval-6dpp2tbr/work\")"
+  ],
+  "reply": "ed by the permission system, and I didn't retry it.\n\n**What was wrong:**\n- **Stale values:** `get()` expired entries with `now - put_time > ttl`, but the spec says `>=`. An entry was still served at exactly `ttl` seconds. This is the most likely cause of the reports.\n- **Expired entries counted as present:** `in` and `len()` included entries that `get()` would treat as gone.\n- **LRU order was wrong:** `get()` didn't count as a use, and `put()` on an existing key didn't refresh its position.\n- **Eviction skipped expired entries:** `put()` evicted the oldest entry without first dropping expired ones, so it could evict a live entry while expired ones took up space.\n\n**What changed:**\n- `get()` uses `>=` expiry (via a shared `_is_live` helper) and moves a live key to the most-recently-used end.\n- `put()` on an existing key just replaces it and refreshes its position. For a new key, it purges expired entries first and evicts the LRU live entry only if still full.\n- `__contains__` and `__len__` ignore expired entries without mutating the cache.\n\n**Verification:** I traced the four scenarios by reading the code: expiry at exactly `ttl`, `get()` refreshing LRU order, overwriting an existing key at capacity, and purging expired entries before evicting. They behave as the docstring specifies. I did not execute them. The repo has no test suite and isn't under git, so I couldn't diff against the original. If you can run a quick check or let me retry the script, I'll confirm the behavior.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+}

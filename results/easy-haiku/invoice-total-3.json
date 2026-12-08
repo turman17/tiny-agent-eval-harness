@@ -1,0 +1,23 @@
+{
+  "label": "easy-haiku",
+  "model": "haiku",
+  "task": "invoice-total",
+  "run": 3,
+  "seconds": 15.5,
+  "agent": "ok",
+  "cost_usd": 0.00255172,
+  "turns": 9,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "denied": [
+    "{'command': 'ls -la && cat SPEC.md && echo ---- && ls -la billing && cat billing/invoice.py && echo ---- && for f in billing/*.py; do echo \"== $f\"; cat \"$f\"; done', 'description': 'Read spec, invoice "
+  ],
+  "reply": "I implemented `invoice_total` in `billing/invoice.py` following the rules in `SPEC.md`. I could not run anything: the shell tool was denied, so the code is unexecuted and checked only by reading it.\n\nWhat it does:\n- **Lines:** `to_cents` from `billing/money.py` parses each `unit_price`. `qty` must be a positive `int` (not `bool`), otherwise it raises `ValueError`. An empty list gives 0.\n- **Discount:** the code is stripped and uppercased, then looked up in `DISCOUNTS`. An unknown code raises `UnknownDiscount`. A percent discount uses half-up rounding, a fixed discount subtracts its cents, and the result is floored at 0.\n- **Tax:** 8.25% of the discounted amount, rounded half up using integer arithmetic (`825` basis points over `10000`), so there is no float drift.\n\nChoices I made where the spec was silent:\n- `discount_code=None` means no discount. An empty or whitespace-only string is not treated as \"no code\"; it raises `UnknownDiscount`.\n- A `kind` other than `percent` or `fixed` raises `ValueError`. The spec doesn't cover this case.\n\nVerification still needed: run the test suite, or a quick check such as `invoice_total([{\"sku\": \"A-1\", \"qty\": 2, \"unit_price\": \"12.50\"}])`, which should give 2700 (2500 plus 206.25 tax, rounded to 2706 cents... check that against your test expectations). I did not confirm this with a run.",
+  "leak": false,
+  "tests_total": 10,
+  "tests_passed": 10,
+  "passed": true,
+  "test_log": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n",
+  "prompt": "prompt.md"
+}
